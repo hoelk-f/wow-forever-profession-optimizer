@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: Skill Route
+## Notes: Profession leveling route planner & AH scanner for WoW Forever 1.60.1. Pricing data from TradeSkillMaster (https://tradeskillmaster.com).
+## Author: hoelk-f
+## Version: @project-version@
+## SavedVariables: ProfessionOptimizerDB
+## OptionalDeps: ForeverMarketData, Auctionator, TradeSkillMaster
+# X-Curse-Project-ID:
+# X-Wago-ID:
+Core.lua
+Data.lua
+Calc.lua
+SalesData.lua
+Catalog.lua
+Prices.lua
+Plan.lua
+Main.lua
+Workshop.lua
+Professions.lua
+PlannerSkin.lua
+PlannerUI.lua
+AuctionScan.lua
+AuctionUI.lua

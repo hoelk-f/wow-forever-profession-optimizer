@@ -1,0 +1,9 @@
+package-as: ProfessionOptimizer
+
+license-output: LICENSE
+
+ignore:
+  - .github
+  - .gitignore
+  - scripts
+  - tests

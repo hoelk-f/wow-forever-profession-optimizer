@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lua 5.1
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Validate TOC and Lua 5.1 syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess, sys
+
+          toc_path = Path("ProfessionOptimizer.toc")
+          lines = toc_path.read_text(encoding="utf-8").splitlines()
+          assert "## Interface: 16001" in lines, "Missing Interface: 16001"
+          lua_files = [l.strip() for l in lines if l.strip() and not l.strip().startswith("#")]
+          assert "SalesData.lua" in lua_files, "SalesData.lua missing from TOC"
+          leak = re.compile(rb"(?i)(-----BEGIN [\w ]*PRIVATE KEY|gh[pousr]_[a-z0-9]{28,}|127\.0\.0\.1|\bvega\b|/root/root/)")
+          for name in lua_files:
+              p = Path(name)
+              assert p.is_file() and p.stat().st_size > 0, f"Missing or empty Lua file: {name}"
+              assert not leak.search(p.read_bytes()), f"Private pattern matched in {name}"
+              subprocess.run(["luac5.1", "-p", str(p)], check=True)
+          print(f"Validated {len(lua_files)} Lua files cleanly.")
+          PY
