@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/logo.jpg" alt="Skill Route logo" width="96" height="96" />
+</p>
+
 # Skill Route (`ProfessionOptimizer`)
 
 Standalone profession leveling route planner and auction house scanner for **WoW Forever 1.60.1** (Interface `16001`). Supports **English** and **German** automatically based on your game client locale.

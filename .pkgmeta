@@ -5,5 +5,6 @@ license-output: LICENSE
 ignore:
   - .github
   - .gitignore
+  - assets
   - scripts
   - tests
