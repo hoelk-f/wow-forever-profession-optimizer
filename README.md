@@ -81,7 +81,7 @@ All commands start with `/skillroute` (or `/fpo`):
 
 - **CI (`.github/workflows/ci.yml`)**: checks TOC integrity and Lua 5.1 syntax on every push and pull request.
 - **Sales Data Sync (`.github/workflows/update-sales.yml`)**: runs twice weekly (Tuesday & Friday 05:15 UTC) to refresh `SalesData.lua` (EU & US) and publish a new release when data changes.
-- **Releases (`.github/workflows/release.yml`)**: builds clean ZIP packages via `BigWigsMods/packager` for GitHub Releases, and automatically publishes to **CurseForge** and **Wago Addons** once `CF_API_KEY` / `WAGO_API_TOKEN` repository secrets and `.toc` project IDs are configured.
+- **Releases (`.github/workflows/release.yml`)**: builds clean ZIP packages via `BigWigsMods/packager` for GitHub Releases, and automatically publishes to **CurseForge** and **Wago Addons** once `CF_API_TOKEN` / `WAGO_API_TOKEN` repository secrets and `.toc` project IDs are configured.
 
 ---
 
