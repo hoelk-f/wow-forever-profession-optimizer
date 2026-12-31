@@ -5,7 +5,7 @@
 ## Version: @project-version@
 ## SavedVariables: ProfessionOptimizerDB
 ## OptionalDeps: ForeverMarketData, Auctionator, TradeSkillMaster
-# X-Curse-Project-ID:
+## X-Curse-Project-ID: 1922528
 # X-Wago-ID:
 Core.lua
 Data.lua
