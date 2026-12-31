@@ -51,17 +51,20 @@ local function balances(p,details)
             at=A.calc.int(at) and at or 0
             local old=seen[guid]
             if not old or at>old.at or at==old.at and source<old.source then
-                seen[guid]={source=source,at=at,title=title,realm=realm,realmID=realmID,gold=gold}
+                seen[guid]={guid=guid,source=source,at=at,title=title,realm=realm,realmID=realmID,gold=gold}
             end
         end)
     end
     local total=A.calc.int(p.gold) and p.gold or nil
-    local rows=details and {{title=p.name,realm=p.realm,realmID=p.realmID,gold=total,active=true}}
+    local rows=details and {{guid=current,title=p.name,realm=p.realm,realmID=p.realmID,gold=total,at=p.goldAt,active=true}}
     for _,entry in pairs(seen) do
         total=(total or 0)+entry.gold
         if rows then rows[#rows+1]=entry end
     end
     return total,rows
+end
+function A.walletSummary(p)
+    return balances(p,true)
 end
 function A.characterHeader(p)
     local total=balances(p)

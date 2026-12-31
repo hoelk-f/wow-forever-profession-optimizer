@@ -17,10 +17,12 @@ local function attach(parent,isBook)
     roots[key]=parent
     A[key]=button
     -- Right end of the title strip. Leave the close button and recipe controls free.
-    button:SetSize(113,20)
+    button:SetText(A.displayName)
+    local fs=button.GetFontString and button:GetFontString()
+    local textW=fs and fs.GetStringWidth and fs:GetStringWidth() or 0
+    button:SetSize(math.max(156,math.min(186,math.ceil(textW+24))),20)
     button:SetPoint("TOPRIGHT",parent,"TOPRIGHT",-38,-1)
     button:SetFrameLevel(math.max(520,(parent:GetFrameLevel() or 0)+1))
-    button:SetText(A.displayName)
     button:RegisterForClicks("LeftButtonUp")
     button:SetScript("OnEnter",function(b)
         GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
