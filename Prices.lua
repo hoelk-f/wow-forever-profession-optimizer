@@ -413,7 +413,7 @@ local function dated(q,id,scan,pack,external)
         value,stamp,src,expires=q.prices[id],at,"manual",at+day
     end
     if external and price(external.prices[id]) and (not stamp or external.at>stamp) then
-        value,stamp,src,expires=external.prices[id],external.at,"MIA",external.at+day
+        value,stamp,src,expires=external.prices[id],external.at,"CI",external.at+day
     end
     if pack and price(pack.prices[id]) and (not stamp or pack.created>stamp) then
         value,stamp,src,expires=pack.prices[id],pack.created,"sync",pack.expires
@@ -545,7 +545,7 @@ function A.project(p,tick)
     end
     local parts={}
     local labels={manual=tr("Manuell","Manual"),sync=tr("Paket","Pack")}
-    for _,s in ipairs({A.displayName,"MIA","manual","sync","Auctionator","TSM"}) do
+    for _,s in ipairs({A.displayName,"CI","manual","sync","Auctionator","TSM"}) do
         if counts[s] then parts[#parts+1]=(labels[s] or s).." "..counts[s] end
     end
     v.summary=#parts>0 and table.concat(parts," || ") or tr("Keine Preise","No prices")

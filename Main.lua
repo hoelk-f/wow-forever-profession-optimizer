@@ -1,5 +1,5 @@
 local name,A=...
-A.cmd="fpo" A.saved=name.."DB"
+A.cmd="po" A.saved=name.."DB"
 local tr=A.t
 A.views={
     {tr("Rezepte","Recipes"),tr("Rezept","Recipe"),"Status",tr("Vorgänge","Crafts"),tr("Bezugsquelle","Source"),tr("Rezept-ID","Recipe ID")},
@@ -9,7 +9,7 @@ A.views={
     {tr("Sammeln","Gathering"),tr("Ressource","Resource"),tr("Beruf","Profession"),"Skill",tr("Ab","From"),tr("Gebiet","Area")}
 }
 A.minimapConfig={
-    title="Skill Route",angle=315,icon="Interface\\Icons\\INV_Scroll_04",
+    title="Profession Optimizer",angle=315,icon="Interface\\Icons\\INV_Scroll_04",
     right="help",hint=tr("Rechtsklick für Hilfe","Right-click for help")
 }
 A.help={"target N || budget COPPER || reset",

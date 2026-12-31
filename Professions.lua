@@ -2,7 +2,7 @@
 -- Never modify its tabs, binding, recipe selection or secure profession buttons.
 local _,A=...
 local tr=A.t
-A.displayName="Skill Route"
+A.displayName="Profession Optimizer"
 local function inCombat()
     return InCombatLockdown and InCombatLockdown()
 end

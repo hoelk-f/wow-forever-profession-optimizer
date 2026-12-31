@@ -216,7 +216,7 @@ local function footerText(p)
     local other=shared and (not own or shared.at>own.at)
     local scan=other and shared or own
     if scan then
-        local title=(other and "MIA" or A.displayName)..tr("-Vollscan"," Full Scan")
+        local title=(other and "CI" or A.displayName)..tr("-Vollscan"," Full Scan")
         local amount=tostring(scan.priced):reverse():gsub("(%d%d%d)","%1 "):reverse():gsub("^ ","")
         local unit=scan.priced==1 and tr(" Preis"," price") or tr(" Preise"," prices")
         return title..sep..scanTime(scan.at)..sep..amount..unit,scanColor
@@ -225,10 +225,10 @@ local function footerText(p)
     local empty=tr("Noch kein aktueller Vollscan","No current full scan")
     -- A price refresh can still be in progress when a scan expires.
     if status~="-" and status~=tr("Keine Preise","No prices") and (not expires or time()<expires)
-        and not status:find("MIA",1,true) and not status:find(A.displayName,1,true) then
+        and not status:find("CI",1,true) and not status:find(A.displayName,1,true) then
         return tr("Preise","Prices")..sep..status:gsub(" || ",sep)..sep..empty,S.muted
     end
-    return empty..sep..tr("Öffne im Auktionshaus den Reiter Skill Route Scan.","Open Skill Route Scan at the auction house."),S.muted
+    return empty..sep..tr("Öffne im Auktionshaus den Reiter PO Scan.","Open PO Scan at the auction house."),S.muted
 end
 function S.refreshFooter(ui,p)
     local text=ui.footer
@@ -278,8 +278,8 @@ function S.buildHelp(f,ui)
             tr("Ein Klick aktualisiert Berufe, Fertigkeitsstufen und Tascheninhalt. Der Rezeptkatalog ist bereits enthalten.",
                "One click updates professions, skill levels and bag contents. The recipe catalog is built in.")},
         {tr("Preise laden","Load prices"),
-            tr("Wähle dein Auktionshaus in den Einstellungen. Starte im AH unter Skill Route Scan einen Vollscan und lasse das AH geöffnet.",
-               "Choose your auction house in Settings. Open Skill Route Scan at the auction house and start a full scan. Keep the auction house open.")},
+            tr("Wähle dein Auktionshaus in den Einstellungen. Starte im AH unter PO Scan einen Vollscan und lasse das AH geöffnet.",
+               "Choose your auction house in Settings. Open PO Scan at the auction house and start a full scan. Keep the auction house open.")},
         {tr("Route planen","Plan your route"),
             tr("Wähle in den Einstellungen dein Planungsziel. Wähle Beruf und Zielstufe und klicke auf Route planen.",
                "Choose a route goal in Settings. Select a profession and a target, then click Plan Route.")},
@@ -314,7 +314,7 @@ function S.buildHelp(f,ui)
         report:ClearFocus()
         diag:Hide()
         fit(424)
-        title:SetText(tr("Skill Route || Hilfe","Skill Route || Help"))
+        title:SetText(tr("Profession Optimizer || Hilfe","Profession Optimizer || Help"))
         page:Show()
         ui.diag:Show() ui.helpDone:Show()
     end
@@ -323,7 +323,7 @@ function S.buildHelp(f,ui)
         page:Hide()
         ui.diag:Hide() ui.helpDone:Hide()
         fit(262)
-        title:SetText(tr("Skill Route || Diagnose","Skill Route || Diagnostics"))
+        title:SetText(tr("Profession Optimizer || Diagnose","Profession Optimizer || Diagnostics"))
         diag:Show()
         selectReport()
     end)
@@ -397,7 +397,7 @@ function S.buildPreferences(f,ui)
     S.box(box,0,0,454,325,{.54,.41,.25})
     S.box(box,2,2,450,321,S.bg,"BORDER")
     S.box(box,3,3,448,35,S.panel,"BORDER",2)
-    S.label(box,17,5,334,30,15,S.gold,nil,tr("Skill Route || Einstellungen","Skill Route || Settings"))
+    S.label(box,17,5,334,30,15,S.gold,nil,tr("Profession Optimizer || Einstellungen","Profession Optimizer || Settings"))
     ui.preferencesClose=S.button(box,417,8,26,25,"×",function() box:Hide() end)
     S.label(box,17,46,155,25,14,S.text,nil,tr("Planungsziel","Route goal"))
     S.label(box,177,46,260,25,12,S.muted,"RIGHT",tr("Gilt ab der nächsten Planung","Applies to your next plan"))

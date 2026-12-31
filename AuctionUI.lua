@@ -394,7 +394,7 @@ function A.updateScanner()
     ui.state:SetTextColor(unpack(mode=="ready" and S.mint or working and c.ice or c.gold))
     show(ui.progress,job~=nil)
     if job then ui.progress:SetWidth(max(1,280*job.index/max(1,job.size))) end
-    local source=last and last.nextUnit and "MIA" or tr("Vollscan","Full scan")
+    local source=last and last.nextUnit and "CI" or tr("Vollscan","Full scan")
     local status=readIssues[code] or issues[issue] or working and tr("AH geöffnet lassen.","Keep the auction house open.")
         or last and (source..A.fieldSeparator..(date and stamp(last.at)..A.fieldSeparator or "")..age(last.at))
         or tr("Noch kein Vollscan","No full scan yet")
@@ -418,7 +418,7 @@ local function page(direction)
     draw()
 end
 local function build()
-    local f=S.window(addon.."AuctionWindow",W,H,tr("Auktionshaus","Auction House").."  –  Skill Route")
+    local f=S.window(addon.."AuctionWindow",W,H,tr("Auktionshaus","Auction House").."  –  Profession Optimizer")
     A.auctionWindow=f
     f:SetScript("OnDragStart",function(self) if not opened then self:StartMoving() end end)
     f:SetScript("OnDragStop",function(self) if not opened then self:StopMovingOrSizing() end end)
@@ -540,7 +540,7 @@ local function build()
     end
     ui.empty=S.label(grid,55,120,651,124,15,c.gold,"CENTER")
     ui.empty:SetWordWrap(true)
-    ui.planner=S.button(f,19,502,140,26,tr("Skill Route öffnen","Open Skill Route"),function() planner(false) end)
+    ui.planner=S.button(f,19,502,140,26,tr("Optimizer öffnen","Open Optimizer"),function() planner(false) end)
     ui.note=S.label(f,170,501,140,29,11,c.muted)
     ui.pages=S.label(f,320,501,276,29,12,c.muted,"CENTER")
     ui.prev=S.button(f,603,501,33,29,"<",function() page(-1) end)
@@ -601,7 +601,7 @@ local function attach()
     if f~=anchor then
         if A.auctionTab then A.auctionTab:Hide() end
         anchor=f
-        local b=A.createAuctionTab(f,"Skill Route Scan",2,function()
+        local b=A.createAuctionTab(f,"PO Scan",2,function()
             if A.auctionWindow then A.auctionWindow:Hide() end
         end)
         local function selected()
@@ -611,7 +611,7 @@ local function attach()
             self:Paint(selected(),true)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:SetText(selected() and tr("Zurück zum Auktionshaus","Back to auction house") or
-                tr("Skill Route öffnen und Preise am Auktionshaus scannen.","Open Skill Route to scan auction house prices."))
+                tr("Profession Optimizer öffnen und Preise am Auktionshaus scannen.","Open Profession Optimizer to scan auction house prices."))
             GameTooltip:Show()
         end)
         local function leave(self)

@@ -72,7 +72,7 @@ function A.startupHint(professions,prices)
             "First, click Scan Professions at the top of the window.")
     end
     if prices then
-        local tab=A.skillPlanner and "Skill Route Scan" or "MIA Scan"
+        local tab=A.skillPlanner and "PO Scan" or "CI Scan"
         steps[#steps+1]=tr("Für aktuelle Preise öffne im Auktionshaus „"..tab.."“ und klicke auf „Vollscan starten“.",
             "For current prices, open "..tab.." at the auction house and click Start full scan.")
     end
@@ -291,7 +291,7 @@ function A.project(p,tick)
                 A.err=auctionFailure()
             elseif price(v) then
                 -- Auctionator reports whole days where supported. As in
-                -- Skill Route, zero or unknown age has no exact timestamp.
+                -- Profession Optimizer, zero or unknown age has no exact timestamp.
                 local days
                 if type(api.GetAuctionAgeByItemID)=="function" then
                     ok,days=pcall(api.GetAuctionAgeByItemID,name,id)

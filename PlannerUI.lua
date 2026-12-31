@@ -778,7 +778,7 @@ function A.refresh(reuse,trigger,projection,priceToken)
         if not ok then
             ui.planning=nil
             if A.testing then error(r) end
-            A.err=tr("Berechnung fehlgeschlagen. /skillroute diag","Calculation failed. /skillroute diag")
+            A.err=tr("Berechnung fehlgeschlagen. /po diag","Calculation failed. /po diag")
             ui.data={} ui.noRows=A.err displayRows() notify(A.err)
         elseif coroutine.status(co)=="dead" then
             A.report=r
@@ -1016,8 +1016,8 @@ local function buildTable(f)
         "Durchschnittlich verkaufte Stücke pro Tag und AH in deiner Region. Unter 50 zählt nur der Händlererlös. Ein Strich bedeutet unbekannt.",
         "Average units sold per day per AH in your region. Below 50, only vendor proceeds count. A dash means unknown."))
     S.tip(ui.pathHeaders[path.supply],tr(
-        "Gespeicherte Stückzahl und Alter des letzten passenden Vollscans. Fehlt ein Artikel im neuesten Vollscan, gilt der andere gespeicherte Scan (Skill Route oder MIA), falls er ihn enthält. Ab 24 Stunden ist das Alter orange. Ein Strich bedeutet unbekannt.",
-        "Saved quantity and age of the last matching full scan. If the newest full scan lacks an item, the other saved scan (Skill Route or MIA) applies if it lists the item. Ages of 24 hours or more appear in orange. A dash means unknown."))
+        "Gespeicherte Stückzahl und Alter des letzten passenden Vollscans. Fehlt ein Artikel im neuesten Vollscan, gilt der andere gespeicherte Scan (Profession Optimizer oder CI), falls er ihn enthält. Ab 24 Stunden ist das Alter orange. Ein Strich bedeutet unbekannt.",
+        "Saved quantity and age of the last matching full scan. If the newest full scan lacks an item, the other saved scan (Profession Optimizer or CI) applies if it lists the item. Ages of 24 hours or more appear in orange. A dash means unknown."))
     S.tip(ui.pathHeaders[path.use],tr(
         "Bedarf ist für spätere Schritte reserviert. Behalten, AH und Händler zeigen die geplanten Mengen. Am Ziel zählen nur bestätigte Überschüsse in der Tasche.",
         "Reuse reserves items for later steps. Keep, AH and Vendor show planned quantities. At the target, only confirmed surplus in your bags counts."))
@@ -1238,8 +1238,8 @@ local function buildMarket(f)
             notice:SetText(tr("Ein Marktwechsel löscht manuelle Preise und setzt die Freigabe für Auctionator zurück.",
                 "Changing markets clears manual prices and resets your Auctionator permission."))
         elseif draft.inherited then
-            notice:SetText(tr("Dieses Profil stammt aus einem anderen Scanner. Speichern bestätigt es für Skill Route.",
-                "Another scanner supplied this profile. Save to confirm it for Skill Route."))
+            notice:SetText(tr("Dieses Profil stammt aus einem anderen Scanner. Speichern bestätigt es für Profession Optimizer.",
+                "Another scanner supplied this profile. Save to confirm it for Profession Optimizer."))
         else
             notice:SetText(tr("Der Profilname ordnet Preise deinem Markt zu. Das neutrale AH wird nicht unterstützt.",
                 "The profile name identifies your price data. Neutral auction houses are unsupported."))
@@ -1401,7 +1401,7 @@ function A.command(s)
     closeProfessionMenu()
     local op,arg=s:lower():match("^%s*(%S*)%s*(.-)%s*$")
     if op=="help" then
-        print(A.displayName.."   /skillroute   scan || ah || live || settings || diag || help || view N || scale 55-135")
+        print(A.displayName.."   /po   scan || ah || live || settings || diag || help || view N || scale 55-135")
         print("price ID=123,ID=456 || clear ID || vendor ID COPPER || limit ID QTY || auctionator on/off || tsm on/off")
         print("market live:eu:normal:horde:meinprofil 500  || "..tr("nur bestätigtes Fraktions-AH, Gebühr in bp","confirmed faction AH only, fee in bp"))
         for _,line in ipairs(A.help) do print(line) end
@@ -1460,7 +1460,8 @@ local function registerSlash(id,command)
     return true
 end
 if not registerSlash(key,"/"..A.cmd) then print(A.displayName.." /"..A.cmd.." conflict") end
-if not registerSlash(key.."ROUTE","/skillroute") then print(A.displayName.." /skillroute conflict") end
+if not registerSlash(key.."OPT","/profopt") then print(A.displayName.." /profopt conflict") end
+if not registerSlash(key.."FULL","/professionoptimizer") then print(A.displayName.." /professionoptimizer conflict") end
 -- A money notification can precede logout by less than the scan delay.
 local wallet=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_MONEY","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT"}) do wallet:RegisterEvent(e) end

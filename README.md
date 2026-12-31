@@ -1,10 +1,10 @@
 <p align="left">
-  <img src="assets/logo.jpg" alt="Skill Route logo" width="96" height="96" />
+  <img src="assets/logo.jpg" alt="Profession Optimizer logo" width="96" height="96" />
 </p>
 
-# Skill Route (`ProfessionOptimizer`)
+# Profession Optimizer
 
-Standalone profession leveling route planner and auction house scanner for **WoW Forever 1.60.1** (Interface `16001`). Supports **English** and **German** automatically based on your game client locale.
+Standalone profession leveling route optimizer and auction house scanner for **WoW Forever 1.60.1** (Interface `16001`). Supports **English** and **German** automatically based on your game client locale.
 
 ---
 
@@ -18,7 +18,7 @@ Standalone profession leveling route planner and auction house scanner for **WoW
 - **Full-range planning across rank caps**: plan directly from e.g. `40 / 75` to `300`, including rank transitions, trainer fees, books, quests, and subcrafts.
 - **Built-in WoW Forever 1.60.1 (Build 71619) catalog**: 2,220 recipes with skill-up thresholds and trainer fees.
 - **90% route completion reserve**: calculates craft reserves targeting at least 90% probability across the whole route when skill-up chances are known.
-- **Built-in Auction House Scanner** (**Skill Route Scan** tab at the AH): full scan via `C_AuctionHouse.ReplicateItems()`, 30-day price history charts, and watchlist. Optionally shares scans with **MIA** (`MarketIntelligence`) and supports **Auctionator** as a fallback price source.
+- **Built-in Auction House Scanner** (**PO Scan** tab at the AH): full scan via `C_AuctionHouse.ReplicateItems()`, 30-day price history charts, and watchlist. Optionally shares scans with **Crafting Intelligence** (`CraftingIntelligence`) and supports **Auctionator** as a fallback price source.
 - **Account-wide gold header**: top-left balance shows the total gold across all known characters; hover to inspect per-character balances. Route budgets still use only the active character's gold.
 - **Regional `Sold/day (AH)` included automatically**:
   - Bundles twice-weekly updated regional **EU & US** `Sold/day` data in `SalesData.lua` (valid for 14 days).
@@ -30,26 +30,26 @@ Standalone profession leveling route planner and auction house scanner for **WoW
 ## Installation
 
 ### Via Addon Manager (Recommended)
-Install **Skill Route** via CurseForge, Wago Addons, or WowUp (select **WoW Forever** as the game flavor). Updates to both addon code and twice-weekly `Sold/day` data arrive automatically.
+Install **Profession Optimizer** via CurseForge, Wago Addons, or WowUp (select **WoW Forever** as the game flavor). Updates to both addon code and twice-weekly `Sold/day` data arrive automatically.
 
 ### Manual Installation from GitHub Releases
 1. Close World of Warcraft completely.
-2. Download the latest `ProfessionOptimizer-*.zip` from [GitHub Releases](https://github.com/hoelk-f/wow-forever-skill-route/releases).
+2. Download the latest `ProfessionOptimizer-*.zip` from [GitHub Releases](https://github.com/hoelk-f/wow-forever-profession-optimizer/releases).
 3. Extract `ProfessionOptimizer` into:
    ```text
    World of Warcraft\_forever_\Interface\AddOns\ProfessionOptimizer
    ```
    Ensure `ProfessionOptimizer.toc` sits directly inside that folder.
-4. Start WoW, press **K** → **Skill Route** (or type `/skillroute`).
+4. Start WoW, press **K** → **Profession Optimizer** (or type `/po`).
 
 ---
 
 ## Quick Start
 
-1. Open **Skill Route** via **K**, the minimap menu, or `/skillroute`.
-2. Click **Scan Professions** (`/skillroute scan`) to read your professions, current skill levels, and bags.
+1. Open **Profession Optimizer** via **K**, the minimap menu, or `/po` (also `/profopt` or `/professionoptimizer`).
+2. Click **Scan Professions** (`/po scan`) to read your professions, current skill levels, and bags.
 3. Open **Settings → Auction house** to confirm your faction AH profile and sale fee (e.g. `5`%).
-4. At your faction Auction House, open **Skill Route Scan** and click **Start full scan**.
+4. At your faction Auction House, open **PO Scan** and click **Start full scan**.
 5. Pick a profession, enter your **Target** (e.g. `300`), and click **Plan Route**.
 6. Review **Skill path**, **Shopping** (Shift-left-click any row to search in the AH Buy tab), and **Recipes**.
 
@@ -57,17 +57,17 @@ Install **Skill Route** via CurseForge, Wago Addons, or WowUp (select **WoW Fore
 
 ## Kurzübersicht (Deutsch)
 
-- **Öffnen:** Über **K → Skill Route**, das Minikarten-Menü oder `/skillroute` (auch `/fpo`).
+- **Öffnen:** Über **K → Profession Optimizer**, das Minikarten-Menü oder `/po` (auch `/profopt`).
 - **4 Planungsziele:** *Nettokosten*, *Vorab benötigt*, *Schnellste Route* und *Vorräte zuerst*.
-- **Eigener AH-Scanner:** Reiter **Skill Route Scan** im Auktionshaus mit Vollscan, 30-Tage-Preisverlauf und Merkliste.
+- **Eigener AH-Scanner:** Reiter **PO Scan** im Auktionshaus mit Vollscan, 30-Tage-Preisverlauf und Merkliste.
 - **Gesamtguthaben:** Oben links steht das Gesamtgold aller bekannten Charaktere; beim Überfahren mit der Maus erscheinen die Einzelstände.
-- **Absatz/Tag (AH):** Regionale EU- und US-Daten werden zweimal wöchentlich automatisch mit dem Addon aktualisiert (14 Tage gültig). Ist **TSM** installiert, nutzt Skill Route automatisch dessen Live-Werte. Bei bekanntem Absatz unter **50/Tag** zählt für Überschüsse nur der Händlerpreis.
+- **Absatz/Tag (AH):** Regionale EU- und US-Daten werden zweimal wöchentlich automatisch mit dem Addon aktualisiert (14 Tage gültig). Ist **TSM** installiert, nutzt Profession Optimizer automatisch dessen Live-Werte. Bei bekanntem Absatz unter **50/Tag** zählt für Überschüsse nur der Händlerpreis.
 
 ---
 
 ## Commands
 
-All commands start with `/skillroute` (or `/fpo`):
+All commands start with `/po` (or `/profopt`, `/professionoptimizer`):
 
 | Command | Action |
 |---|---|
@@ -85,7 +85,7 @@ All commands start with `/skillroute` (or `/fpo`):
 
 - **CI (`.github/workflows/ci.yml`)**: checks TOC integrity and Lua 5.1 syntax on every push and pull request.
 - **Sales Data Sync (`.github/workflows/update-sales.yml`)**: runs twice weekly (Tuesday & Friday 05:15 UTC) to refresh `SalesData.lua` (EU & US) and publish a new release when data changes.
-- **Releases (`.github/workflows/release.yml`)**: builds clean ZIP packages via `BigWigsMods/packager` for GitHub Releases, and automatically publishes to **CurseForge** and **Wago Addons** once `CF_API_TOKEN` / `WAGO_API_TOKEN` repository secrets and `.toc` project IDs are configured.
+- **Releases (`.github/workflows/release.yml`)**: builds clean ZIP packages via `BigWigsMods/packager` for GitHub Releases and CurseForge (and Wago Addons once `WAGO_API_TOKEN` and `X-Wago-ID` are configured).
 
 ---
 

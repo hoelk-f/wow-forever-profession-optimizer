@@ -1,6 +1,6 @@
 ## Interface: 16001
-## Title: Skill Route
-## Notes: Profession leveling route planner & AH scanner for WoW Forever 1.60.1. Pricing data from TradeSkillMaster (https://tradeskillmaster.com).
+## Title: Profession Optimizer
+## Notes: Profession leveling route optimizer & AH scanner for WoW Forever 1.60.1. Pricing data from TradeSkillMaster (https://tradeskillmaster.com).
 ## Author: hoelk-f
 ## Version: @project-version@
 ## SavedVariables: ProfessionOptimizerDB

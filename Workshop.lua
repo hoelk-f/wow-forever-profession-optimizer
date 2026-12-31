@@ -1260,8 +1260,8 @@ function A.planMessage(report)
             message=message..A.fieldSeparator..title..(title=="#"..id and "" or " (#"..id..")")
         end
         if reason=="threshold" or reason=="zero" or reason=="probability" then
-            message=o.known and tr("Nur erlernte Rezepte. /skillroute known off erlaubt Lernschritte.",
-                "Learned recipes only. Use /skillroute known off to allow training.")
+            message=o.known and tr("Nur erlernte Rezepte. /po known off erlaubt Lernschritte.",
+                "Learned recipes only. Use /po known off to allow training.")
                 or tr("Keine belegten Folgeschritte mit passender Skillchance und Lernkosten.",
                     "No eligible next recipe with known skill chance and learning cost.")
         end
