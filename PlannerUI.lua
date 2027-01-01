@@ -1464,13 +1464,14 @@ end
 if not registerSlash(key,"/"..A.cmd) then print(A.displayName.." /"..A.cmd.." conflict") end
 if not registerSlash(key.."OPT","/profopt") then print(A.displayName.." /profopt conflict") end
 if not registerSlash(key.."FULL","/professionoptimizer") then print(A.displayName.." /professionoptimizer conflict") end
--- A money notification can precede logout by less than the scan delay.
+-- Never read GetMoney() on PLAYER_LOGOUT: WoW can return 0 during teardown
+-- and overwrite the character's last known gold before SavedVariables flush.
 local wallet=CreateFrame("Frame")
-for _,e in ipairs({"PLAYER_MONEY","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT"}) do wallet:RegisterEvent(e) end
-wallet:SetScript("OnEvent",function()
+for _,e in ipairs({"PLAYER_MONEY","PLAYER_ENTERING_WORLD"}) do wallet:RegisterEvent(e) end
+wallet:SetScript("OnEvent",function(_,event)
     local p=A.live
     if not p or p.incompatible or A.lastCharacter~=A.call(UnitGUID,"player") then return end
-    A.saveBalance(p,A.call(GetMoney),time())
+    A.saveBalance(p,A.call(GetMoney),time(),event=="PLAYER_MONEY")
 end)
 local events=CreateFrame("Frame")
 for _,e in ipairs({"PLAYER_LOGIN","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","SKILL_LINES_CHANGED","NEW_RECIPE_LEARNED","PLAYER_MONEY","BAG_UPDATE_DELAYED","PLAYER_LEVEL_UP","TRADE_SKILL_CLOSE","BANKFRAME_OPENED","BANKFRAME_CLOSED","ITEM_DATA_LOAD_RESULT","GET_ITEM_INFO_RECEIVED","TRADE_SKILL_ITEM_CRAFTED_RESULT"}) do

@@ -30,7 +30,8 @@ end
 local wallets=_G.ForeverSuiteWallets or {}
 _G.ForeverSuiteWallets=wallets
 wallets[name]=function(visit)
-    for guid,p in pairs(A.characters or {}) do
+    local chars=A.characters or (A.saved and type(_G[A.saved])=="table" and _G[A.saved].characters)
+    for guid,p in pairs(chars or {}) do
         if type(guid)=="string" and type(p)=="table" and not p.offline then
             local at=p.goldAt or p.updated
             local h=p.goldHistory
@@ -124,8 +125,9 @@ function A.updateBalance(ui,p)
     owner:SetWidth(width and width>0 and math.min(420,width+6) or 420)
     if GameTooltip:IsShown() and GameTooltip:IsOwned(owner) then showBalances(owner,p) end
 end
-function A.saveBalance(p,gold,at)
+function A.saveBalance(p,gold,at,exact)
     if not A.calc.int(gold) then return end
+    if gold==0 and not exact and A.calc.int(p.gold) and p.gold>0 then return end
     local changed=p.gold~=gold
     p.gold,p.goldAt=gold,at
     if changed and p==A.p and A.window and A.window:IsShown() and A.controls.identityButton then
@@ -302,9 +304,12 @@ local function current()
     if faction~=nil then p.faction=faction end
     p.class=select(2,call(UnitClass,"player"))
     p.level=call(UnitLevel,"player")
-    p.gold=call(GetMoney)
+    local gold=call(GetMoney)
     p.updated=time()
-    if A.calc.int(p.gold) then p.goldAt=p.updated end
+    if A.calc.int(gold) and (gold>0 or not A.calc.int(p.gold) or p.gold==0) then
+        p.gold=gold
+        p.goldAt=p.updated
+    end
     local switched=A.lastCharacter~=guid
     if switched then p.verified=nil A.lastCharacter=guid A.state=nil end
     -- Check the client before the market. A locked client keeps every saved
