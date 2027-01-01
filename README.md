@@ -19,6 +19,7 @@ Standalone profession leveling route optimizer and auction house scanner for **W
 - **Built-in WoW Forever 1.60.1 (Build 71619) catalog**: 2,220 recipes with skill-up thresholds and trainer fees.
 - **90% route completion reserve**: calculates craft reserves targeting at least 90% probability across the whole route when skill-up chances are known.
 - **Built-in Auction House Scanner** (**PO Scan** tab at the AH): full scan via `C_AuctionHouse.ReplicateItems()`, 30-day price history charts, and watchlist. Optionally shares scans with **Crafting Intelligence** (`CraftingIntelligence`) and supports **Auctionator** as a fallback price source.
+- **Live Shopping & Craft Progress Tracking:** The **Shopping** list automatically updates `Bags`, remaining `Buy` counts, and estimated costs as your bags change (e.g. looting mail, buying from AH/vendors) without resetting your route. Completed materials and finished **Skill path** craft steps show live progress (`4/15×`, `✓ 15×`) and are highlighted in grey once done.
 - **Account-wide gold header**: top-left balance shows the total gold across all known characters; hover to inspect per-character balances. Route budgets still use only the active character's gold.
 - **Regional `Sold/day (AH)` included automatically**:
   - Bundles twice-weekly updated regional **EU & US** `Sold/day` data in `SalesData.lua` (valid for 14 days).

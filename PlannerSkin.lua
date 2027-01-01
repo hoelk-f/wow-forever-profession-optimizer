@@ -161,7 +161,11 @@ function S.icon(p,x,y,size)
     return function(row)
         local icon=row and (row.icon or row.item and A.call(C_Item and C_Item.GetItemIconByID,row.item))
         if row then
+            local dim=row.worked==true
             edge:Show() t:Show() t:SetTexture(icon or 134400)
+            if t.SetDesaturated then t:SetDesaturated(dim) end
+            if t.SetAlpha then t:SetAlpha(dim and .55 or 1) end
+            S.tint(edge,dim and {.26,.27,.28} or {.34,.29,.20})
         else edge:Hide() t:Hide() end
     end
 end

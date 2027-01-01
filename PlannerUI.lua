@@ -433,6 +433,7 @@ local function pathColor(row,k)
     if k==path.sold then return row.sort[k] and ice or S.muted end
     if k==path.supply and not row.sort[k] then return S.muted end
 end
+local workedBg,workedSelected,workedText,workedFocus={.175,.185,.195},{.225,.235,.245},{.55,.58,.61},{.78,.80,.82}
 local function draw()
     local n=#ui.rows
     ui.offset=max(0,min(max(0,n-pageSize),ui.offset))
@@ -444,7 +445,9 @@ local function draw()
         local row=ui.rows[pos]
         if row then
             local selected=pos==ui.selected
-            S.tint(line.bg,selected and {.215,.181,.135} or row.prerequisite and {.075,.115,.143}
+            local worked=row.worked==true
+            S.tint(line.bg,worked and (selected and workedSelected or workedBg)
+                or selected and {.215,.181,.135} or row.prerequisite and {.075,.115,.143}
                 or i%2==0 and S.panel or {.085,.10,.118})
             local width=ui.columns[2]-1
             -- The quote stays frozen. Learning a spell clears its reminder
@@ -464,7 +467,8 @@ local function draw()
             line.mark:SetShown(selected)
             for k,cell in ipairs(line.cells) do
                 cell:SetText(tostring(row[k] or "—"))
-                local color=k==1 and selected and S.gold or A.view==2 and pathColor(row,k) or
+                local color=worked and (k==1 and selected and workedFocus or workedText)
+                    or k==1 and selected and S.gold or A.view==2 and pathColor(row,k) or
                     row.missing and k==3 and S.warn or S.text
                 cell:SetTextColor(unpack(color))
             end
@@ -481,7 +485,7 @@ local function draw()
                 if toLearn then subtitle=subtitle..A.fieldSeparator..row.subtext end
             end
             line.sub:SetText(subtitle)
-            line.sub:SetTextColor(unpack((training or toLearn) and S.gold or subtitleColor(row)))
+            line.sub:SetTextColor(unpack(worked and workedText or (training or toLearn) and S.gold or subtitleColor(row)))
             line.icon(row)
             line.button:Show()
         else line.button:Hide() end
@@ -703,13 +707,14 @@ local function inputs(p)
         for _,list in pairs(r.alternatives or {}) do for _,id in ipairs(list) do material(id) end end
     end
     local made=A.copy(p.workshopRun and p.workshopRun.made)
+    local planCrafts=A.copy(p.workshopRun and p.workshopRun.planCrafts)
     for id in pairs(made) do material(id) end
     local catalog={}
     A.catalogItems(p,catalog,catalog)
     for id in pairs(catalog) do material(id) end
     return {recipes=A.copy(p.recipes),professions=A.copy(p.professions),
         build=p.build,level=p.level,unknown=p.unknown,verified=p.unknown and p.verified,
-        gold=p.gold,stock=stock,bound=bound,items=items,made=made,incompatible=p.incompatible}
+        gold=p.gold,stock=stock,bound=bound,items=items,made=made,planCrafts=planCrafts,incompatible=p.incompatible}
 end
 function A.refresh(reuse,trigger,projection,priceToken)
     local f,p=A.window,A.p
@@ -761,11 +766,8 @@ function A.refresh(reuse,trigger,projection,priceToken)
         elseif not report then
             report=A.inspectWorkshop(p,id,tick,projection,fixed)
         end
-        -- Empty paths still need fresh price guidance in the table.
-        if keepVisible and #ui.data>0 and fixed and report.fixed==fixed and keepVisible.out==report.out
-            and (view==2 or view==3) then
-            return report
-        end
+        -- Rebuilding view 2/3 rows is cheap (no route search) and keeps live
+        -- bag updates, craft counters and greyed-out completed rows in sync.
         local data,empty=A.planRows(report,view,tick)
         return report,data,empty
     end)
@@ -792,7 +794,7 @@ function A.refresh(reuse,trigger,projection,priceToken)
                 book[id]=snapshot
                 if p==A.live then
                     local previous=p.workshopRun
-                    if A.beginRun(p,id,r.target,r)~=previous then ui.inputs=inputs(p) end
+                    if A.beginRun(p,id,r.target,r,true)~=previous then ui.inputs=inputs(p) end
                 end
             end
             if not cached then revision=before end
@@ -1510,7 +1512,7 @@ function A.onScanReady(p,trigger)
         local q=A.report.q
         if not equal(q.stock,p.stock) or not equal(q.bank,p.bank) then
             q.stock,q.bank,q.bankTime=A.copy(p.stock),A.copy(p.bank),p.bankTime
-            if A.view==4 then A.refresh(true) return end
+            if A.view==2 or A.view==3 or A.view==4 then A.refresh(true) return end
         end
     end
 end

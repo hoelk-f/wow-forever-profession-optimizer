@@ -137,14 +137,20 @@ end
 
 -- Keep only result events for this player's selected path. Clamp new products
 -- to their net increase in bags; prior inventory never becomes a sale suggestion.
-function A.beginRun(p,prof,target,report)
+function A.beginRun(p,prof,target,report,resetPlan)
     if not p or p.offline or p.incompatible or not (p.professions or {})[prof] or not C.int(target) then return end
     if report and (report.prof~=prof or report.target~=target) then return end
     if not A.startSkill(p,prof) then return end
     local run=p.workshopRun
     if not run or run.prof~=prof or run.target~=target or run.build~=p.build then
-        run={prof=prof,target=target,build=p.build,base={},made={},started=time()}
+        run={prof=prof,target=target,build=p.build,base={},made={},planCrafts={},planMade={},started=time()}
         p.workshopRun=run
+    elseif resetPlan then
+        run.planCrafts={}
+        run.planMade={}
+    else
+        run.planCrafts=run.planCrafts or {}
+        run.planMade=run.planMade or {}
     end
     if report then
         for _,act in ipairs(report.out.actions or {}) do
@@ -169,6 +175,10 @@ function A.noteCraft(data)
     local source=run.sources and run.sources[data.itemID]
     if pr and (source and not source[pr] or not source and pr~=run.prof) then return end
     C.add(run.made,data.itemID,data.quantity)
+    run.planMade=run.planMade or {}
+    run.planCrafts=run.planCrafts or {}
+    C.add(run.planMade,data.itemID,data.quantity)
+    C.add(run.planCrafts,data.itemID,1)
 end
 -- Once a real scan observes the target, unrelated later crafts must not be
 -- included in this run. Reaching a forecast in the planner never closes it.
@@ -624,7 +634,67 @@ function A.pathChance(report,row)
 end
 -- Bags can cover a component in the first step, so the recipe making it
 -- may occur later in the ledger. Put it ahead of its consumers here.
-local function routeRows(report,tick)
+local function liveProgress(report,liveReport)
+    local p=A.p
+    local live=liveReport or report
+    local skill=live and live.o and live.o.skill
+    local run=p and p==A.live and not p.offline and p.workshopRun
+    if run and (run.prof~=report.prof or run.target~=report.target or run.build~=p.build) then run=nil end
+    local pool={}
+    if run and type(run.planCrafts)=="table" then
+        for id,n in pairs(run.planCrafts) do pool[id]=n end
+    end
+    return skill,pool,live and live.q and live.q.stock
+end
+local function applyRowProgress(rows,skill,pool,target)
+    local consumed={}
+    -- First evaluate regular skill steps so prerequisites know if all consumers are done.
+    local maxConsumerTo={}
+    for _,row in ipairs(rows) do
+        if not row.prerequisite and not row.gather then
+            for id in pairs(row.needs or {}) do
+                if C.int(row.to) and (not maxConsumerTo[id] or row.to>maxConsumerTo[id]) then
+                    maxConsumerTo[id]=row.to
+                end
+            end
+        end
+    end
+    for _,row in ipairs(rows) do
+        if not row.gather then
+            local planned=row.crafts or 0
+            local avail=row.item and (pool[row.item] or 0) or 0
+            local usedCrafts=min(planned,avail)
+            if row.item and usedCrafts>0 then pool[row.item]=avail-usedCrafts end
+            local worked=false
+            if row.prerequisite then
+                local consumerTo=row.item and maxConsumerTo[row.item]
+                worked=(planned>0 and usedCrafts>=planned)
+                    or (C.int(skill) and C.int(target) and skill>=target)
+                    or (C.int(skill) and C.int(consumerTo) and skill>=consumerTo)
+            else
+                worked=(C.int(skill) and C.int(row.to) and skill>=row.to)
+                    or (planned>0 and usedCrafts>=planned)
+            end
+            row.doneCrafts=usedCrafts
+            row.worked=worked
+            if worked then
+                row[4]="✓ "..(usedCrafts>0 and usedCrafts or planned).."×"
+            elseif usedCrafts>0 then
+                row[4]=usedCrafts.."/"..planned.."×"
+            end
+            local doneRatio=worked and 1 or (planned>0 and usedCrafts>0 and usedCrafts/planned or 0)
+            if doneRatio>0 then
+                for id,need in pairs(row.needs or {}) do
+                    if C.int(need) and need>0 then
+                        consumed[id]=(consumed[id] or 0)+floor(need*doneRatio+.5)
+                    end
+                end
+            end
+        end
+    end
+    return consumed
+end
+local function routeRows(report,tick,liveReport)
     local out,q=report.out,report.q
     local groups,parts=skillGroups(out,q,tick)
     local makers,seen,rows={},{},{}
@@ -700,6 +770,8 @@ local function routeRows(report,tick)
         row.order=index
         if not row.gather then describe(row) end
     end
+    local skill,pool=liveProgress(report,liveReport)
+    applyRowProgress(rows,skill,pool,report.target)
     return rows
 end
 -- BEGIN TRAINER RECIPES
@@ -1121,9 +1193,19 @@ local function shoppingUses(q,out,tick)
     end
     return byItem
 end
-local function materialRows(report,view,tick)
+local function materialRows(report,view,tick,liveReport)
     local q,out=report.q,report.out
     local uses=view==3 and shoppingUses(q,out,tick)
+    local consumed,liveStock={},nil
+    if view==3 and liveReport and not liveReport.done then
+        local skill,pool,stock=liveProgress(report,liveReport)
+        liveStock=stock
+        local groups,parts=skillGroups(out,q,tick)
+        local combined={}
+        for _,part in ipairs(parts) do combined[#combined+1]=part end
+        for _,row in ipairs(groups) do combined[#combined+1]=row end
+        consumed=applyRowProgress(combined,skill,pool,report.target)
+    end
     local ids=A.copy(out.inventory)
     for _,t in ipairs({out.shopping,out.vendor}) do for id in pairs(t) do ids[id]=true end end
     if view==9 then
@@ -1139,12 +1221,53 @@ local function materialRows(report,view,tick)
     local rows={}
     for _,id in ipairs(C.keys(ids)) do
         local label=A.itemTitle(q,id)
-        local bags,used,ah,v=units(q.stock,id),units(out.inventory,id),units(out.shopping,id),units(out.vendor,id)
+        local plannedBags,used,plannedAh,plannedV=units(q.stock,id),units(out.inventory,id),units(out.shopping,id),units(out.vendor,id)
+        local bags=liveStock and units(liveStock,id) or plannedBags
         local price,npc=q.prices[id],(q.vendor or {})[id]
         local source,age=priceInfo(q,id)
-        local cash=units(out.buyCost,id)+units(out.vendorCost,id)
-        local row
         local bundle=q.vendorBundles and q.vendorBundles[id]
+        local ah,v,cash=plannedAh,plannedV,units(out.buyCost,id)+units(out.vendorCost,id)
+        local leftSpare=units(out.vendorSpare,id)
+        if view==3 and liveStock then
+            local rawNeed=used+plannedAh+max(0,plannedV-leftSpare)
+            local remainingNeed=max(0,rawNeed-units(consumed,id))
+            local missing=max(0,remainingNeed-bags)
+            if missing==0 then
+                ah,v,cash,leftSpare=0,0,0,0
+            elseif plannedV>0 and plannedAh==0 then
+                if bundle and bundle.size>0 then
+                    local packs=math.ceil(missing/bundle.size)
+                    v,ah,cash,leftSpare=packs*bundle.size,0,packs*bundle.cost,packs*bundle.size-missing
+                else
+                    v,ah,leftSpare=missing,0,0
+                    cash=v==plannedV and units(out.vendorCost,id)
+                        or (npc and v*npc or floor(units(out.vendorCost,id)*v/plannedV+.5))
+                end
+            elseif plannedAh>0 and plannedV==0 then
+                ah,v,leftSpare=missing,0,0
+                cash=ah==plannedAh and units(out.buyCost,id)
+                    or floor(units(out.buyCost,id)*ah/plannedAh+.5)
+            else
+                -- Mixed vendor + AH: cover vendor portion first, remainder via AH.
+                local vNeed=min(missing,plannedV)
+                local vCost=0
+                if vNeed>0 and bundle and bundle.size>0 then
+                    local packs=math.ceil(vNeed/bundle.size)
+                    v,vCost,leftSpare=packs*bundle.size,packs*bundle.cost,packs*bundle.size-vNeed
+                elseif vNeed>0 then
+                    v,leftSpare=vNeed,0
+                    vCost=v==plannedV and units(out.vendorCost,id)
+                        or (npc and v*npc or floor(units(out.vendorCost,id)*v/plannedV+.5))
+                else
+                    v,leftSpare=0,0
+                end
+                ah=max(0,missing-v)
+                local ahCost=ah==0 and 0 or ah==plannedAh and units(out.buyCost,id)
+                    or (plannedAh>0 and floor(units(out.buyCost,id)*ah/plannedAh+.5) or (price and ah*price or 0))
+                cash=vCost+ahCost
+            end
+        end
+        local row
         local vendor=tr("Händler","Vendor")
         if view==9 then
             row={label,money(price),source,age or "—",money(npc),item=id,sort={[2]=price,[5]=npc},
@@ -1153,26 +1276,30 @@ local function materialRows(report,view,tick)
             local orders={}
             if ah>0 then orders[#orders+1]="AH "..ah.."×" end
             if v>0 then orders[#orders+1]=vendor.." "..v.."×" end
-            row={label,bags,ah+v,money(cash),item=id,sort={[4]=cash},
-                subtext=#orders>0 and table.concat(orders,A.fieldSeparator) or tr("Aus den Taschen","From bags")}
-            row.purchase={ah=ah,vendor=v,used=used,bundle=bundle,left=units(out.vendorSpare,id),
+            local buyTotal=ah+v
+            local worked=buyTotal==0
+            local sub=#orders>0 and table.concat(orders,A.fieldSeparator)
+                or ((plannedAh+plannedV)>0 and tr("Erledigt","Ready") or tr("Aus den Taschen","From bags"))
+            row={label,bags,worked and "✓ 0" or buyTotal,money(cash),item=id,worked=worked,
+                sort={[2]=bags,[3]=buyTotal,[4]=cash},subtext=sub}
+            row.purchase={ah=ah,vendor=v,used=used,bundle=bundle,left=leftSpare,
                 source=source,age=age,price=price,npc=npc,uses=uses[id] or {},
-                auctionCost=units(out.buyCost,id),vendorCost=units(out.vendorCost,id)}
+                auctionCost=ah>0 and (ah==plannedAh and units(out.buyCost,id) or (plannedAh>0 and floor(units(out.buyCost,id)*ah/plannedAh+.5) or 0)) or 0,
+                vendorCost=v>0 and (cash-(ah>0 and (ah==plannedAh and units(out.buyCost,id) or (plannedAh>0 and floor(units(out.buyCost,id)*ah/plannedAh+.5) or 0)) or 0)) or 0}
         end
         local inventory=tr("Tasche   ","Bags   ")..bags
         if view==9 and used>0 then inventory=inventory..A.fieldSeparator..tr("genutzt   ","used   ")..used end
         local info={label.."  #"..id,inventory}
-        if ah>0 then info[#info+1]="AH   "..ah.."×   "..money(out.buyCost[id] or 0) end
+        if ah>0 then info[#info+1]="AH   "..ah.."×   "..money(row.purchase and row.purchase.auctionCost or out.buyCost[id] or 0) end
         if ah>0 or view==9 then info[#info+1]=source.."   "..money(price).."   "..(age or "") end
-        if v>0 then info[#info+1]=vendor.."   "..v.."×   "..money(out.vendorCost[id] or 0) end
+        if v>0 then info[#info+1]=vendor.."   "..v.."×   "..money(row.purchase and row.purchase.vendorCost or out.vendorCost[id] or 0) end
         if bundle then
             local kind=bundle.source=="manual" and tr("Eigener Preis","Manual price")
                 or bundle.source=="merchant" and tr("Letzter Händlerpreis","Last vendor price")
                 or tr("Händler-Basispreis","Base vendor price")
             if row.purchase then row.purchase.vendorSource=kind end
             info[#info+1]=kind..A.fieldSeparator..bundle.size.."×   "..money(bundle.cost)
-            local left=units(out.vendorSpare,id)
-            if left>0 then info[#info+1]=tr("Aus Packung übrig   ","Left from pack   ")..left.."×" end
+            if leftSpare>0 then info[#info+1]=tr("Aus Packung übrig   ","Left from pack   ")..leftSpare.."×" end
         elseif npc and (v>0 or view==9) then
             info[#info+1]=tr("Händler/Stk.   ","Vendor/unit   ")..money(npc)
         end
@@ -1223,16 +1350,17 @@ function A.planRows(report,view,tick)
     end
     -- A quote change must never combine a historical quantity or fee with a
     -- different live price. Use the same snapshot for all planned amounts.
+    local liveReport=report
     if view==2 or view==3 or view==7 or view==8 then
         if report.unplanned then return {},A.planMessage(report) end
         report=report.fixed or report
     end
     if view==2 then
-        if report.done then return completedRows(report,tick) end
-        return routeRows(report,tick)
+        if liveReport.done then return completedRows(liveReport,tick) end
+        return routeRows(report,tick,liveReport)
     end
     if view==7 or view==8 then return products(report,view,tick) end
-    if view==3 or view==9 then return materialRows(report,view,tick) end
+    if view==3 or view==9 then return materialRows(report,view,tick,liveReport) end
     local rows,_,empty=A.rows(report.q,view,report.prof,1,tick)
     return rows,empty
 end
