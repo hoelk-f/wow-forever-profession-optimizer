@@ -1050,11 +1050,29 @@ local function buildTable(f)
         line.supplyAge:Hide()
         line.highlight=S.box(b,0,0,w,42,S.gold,"HIGHLIGHT")
         line.highlight:SetAlpha(.09)
+        local function openPathRecipe(row)
+            if A.view~=2 or not row or not C.int(row.id) or row.id<1 or row.gather or row.completed then return end
+            if InCombatLockdown and InCombatLockdown() then return end
+            local p=A.p
+            if not p or p~=A.live or p.offline or p.incompatible then return end
+            local current=A.report and A.report.q and A.report.q.recipes and A.report.q.recipes[row.id]
+            if row.toLearn and not (current and current.learned) then return end
+            local api=C_TradeSkillUI
+            if type(api)~="table" then return end
+            if type(api.OpenRecipe)=="function" then
+                pcall(api.OpenRecipe,row.id)
+            elseif type(api.OpenTradeSkill)=="function" then
+                local profID=current and current.prof or (A.report and A.report.prof)
+                if C.int(profID) then pcall(api.OpenTradeSkill,profID) end
+            end
+        end
         b:SetScript("OnClick",function(_,button)
             local pos=ui.offset+i
-            if not ui.rows[pos] or (button and button~="LeftButton") then return end
+            local row=ui.rows[pos]
+            if not row or (button and button~="LeftButton") then return end
             ui.selected=pos ui.detailPage=1 draw()
-            if A.view==3 and IsShiftKeyDown and IsShiftKeyDown() then sendMaterial(ui.rows[pos]) end
+            if A.view==3 and IsShiftKeyDown and IsShiftKeyDown() then sendMaterial(row)
+            elseif A.view==2 then openPathRecipe(row) end
         end)
         S.itemTip(b,function()
             local r=ui.rows[ui.offset+i]
