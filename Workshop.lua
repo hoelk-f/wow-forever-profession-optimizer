@@ -646,6 +646,7 @@ local function liveProgress(report,liveReport)
     end
     return skill,pool,live and live.q and live.q.stock
 end
+local doneMark="|TInterface\\RaidFrame\\ReadyCheck-Ready:12:12:0:0|t "
 local function applyRowProgress(rows,skill,pool,target)
     local consumed={}
     -- First evaluate regular skill steps so prerequisites know if all consumers are done.
@@ -678,7 +679,7 @@ local function applyRowProgress(rows,skill,pool,target)
             row.doneCrafts=usedCrafts
             row.worked=worked
             if worked then
-                row[4]="✓ "..(usedCrafts>0 and usedCrafts or planned).."×"
+                row[4]=doneMark..(usedCrafts>0 and usedCrafts or planned).."×"
             elseif usedCrafts>0 then
                 row[4]=usedCrafts.."/"..planned.."×"
             end
@@ -1280,7 +1281,7 @@ local function materialRows(report,view,tick,liveReport)
             local worked=buyTotal==0
             local sub=#orders>0 and table.concat(orders,A.fieldSeparator)
                 or ((plannedAh+plannedV)>0 and tr("Erledigt","Ready") or tr("Aus den Taschen","From bags"))
-            row={label,bags,worked and "✓ 0" or buyTotal,money(cash),item=id,worked=worked,
+            row={label,bags,worked and (doneMark.."0") or buyTotal,money(cash),item=id,worked=worked,
                 sort={[2]=bags,[3]=buyTotal,[4]=cash},subtext=sub}
             row.purchase={ah=ah,vendor=v,used=used,bundle=bundle,left=leftSpare,
                 source=source,age=age,price=price,npc=npc,uses=uses[id] or {},
